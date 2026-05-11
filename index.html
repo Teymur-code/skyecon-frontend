@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SkyEcon | GA Flight Economic Analyzer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-wrapper">
+  <nav class="glass-nav">
+    <div class="logo-area">
+      <i class="fas fa-plane-departure"></i>
+      <span>SkyEcon</span> <span style="font-size: 0.8rem; font-weight:400;">| GA Efficiency</span>
+    </div>
+    <div class="nav-menu">
+      <button class="nav-btn" data-page="home"><i class="fas fa-home"></i> Home</button>
+      <button class="nav-btn active" data-page="calculator"><i class="fas fa-calculator"></i> Calculator</button>
+      <button class="nav-btn" data-page="about"><i class="fas fa-chart-line"></i> About</button>
+      <button class="theme-toggle" id="darkmodeToggle"><i class="fas fa-moon"></i> <span>Dark/Light</span></button>
+    </div>
+  </nav>
+
+  <div id="homePage" class="page-content" style="display: none;">
+    <div class="card" style="text-align: center;">
+      <div class="card-title"><i class="fas fa-chart-simple"></i> Welcome to SkyEcon</div>
+      <div class="info-text">
+        Optimize your general aviation flight economics. Our platform computes total operational costs,
+        fuel efficiency, cost per passenger, and time estimation — all in a modern dashboard.
+      </div>
+      <div class="feature-list">
+        <li><i class="fas fa-check-circle"></i> Real-time cost breakdown</li>
+        <li><i class="fas fa-chart-pie"></i> Interactive pie charts (Chart.js)</li>
+        <li><i class="fas fa-passport"></i> Cost per passenger analysis</li>
+        <li><i class="fas fa-clock"></i> Flight time estimation</li>
+        <li><i class="fas fa-moon"></i> Dark / Light mode</li>
+      </div>
+      <hr>
+      <button class="btn-calc" id="goToCalcBtn" style="width: auto; padding: 0.7rem 1.8rem; margin-top:0;"><i class="fas fa-arrow-right"></i> Start Analysis</button>
+    </div>
+  </div>
+
+  <div id="calculatorPage" class="page-content" style="display: block;">
+    <div class="dashboard-grid">
+      <div class="card">
+        <div class="card-title"><i class="fas fa-edit"></i> Flight Parameters</div>
+        <form id="econForm">
+          <div class="form-group">
+            <label><i class="fas fa-road"></i> Flight distance (km) *</label>
+            <input type="number" id="distance" value="450" step="10" placeholder="e.g., 450 km">
+            <div class="error-msg" id="distError"></div>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-tachometer-alt"></i> Fuel consumption (liters/hour) *</label>
+            <input type="number" id="fuelConsumption" value="38" step="1" placeholder="L/hr">
+            <div class="error-msg" id="fuelConsError"></div>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-gas-pump"></i> Fuel price (per liter) *</label>
+            <input type="number" id="fuelPrice" value="1.85" step="0.05" placeholder="$/L">
+            <div class="error-msg" id="fuelPriceError"></div>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-hourglass-half"></i> Aircraft rental cost (per hour) *</label>
+            <input type="number" id="rentalHourly" value="180" step="10" placeholder="$/hour">
+            <div class="error-msg" id="rentalError"></div>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-users"></i> Number of passengers *</label>
+            <input type="number" id="passengers" value="3" step="1" min="1" placeholder="passengers">
+            <div class="error-msg" id="passError"></div>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-plus-circle"></i> Additional costs (optional)</label>
+            <input type="number" id="additionalCost" value="0" step="20" placeholder="USD">
+          </div>
+          <button type="submit" class="btn-calc"><i class="fas fa-sync-alt"></i> Calculate Efficiency</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="fas fa-chart-line"></i> Economic Summary</div>
+        <div class="results-row">
+          <div class="result-card"><div class="result-label">Total Cost</div><div class="result-value" id="totalCostVal">$0.00</div></div>
+          <div class="result-card"><div class="result-label">Cost / Passenger</div><div class="result-value" id="costPerPax">$0.00</div></div>
+          <div class="result-card"><div class="result-label">Fuel Cost</div><div class="result-value" id="fuelCostVal">$0.00</div></div>
+          <div class="result-card"><div class="result-label">Est. Time (hours)</div><div class="result-value" id="timeEstimate">0.0 h</div></div>
+        </div>
+        <div class="card-title" style="margin-top: 0.5rem;"><i class="fas fa-chart-pie"></i> Cost Breakdown</div>
+        <div class="chart-container">
+          <canvas id="costChart" width="400" height="240" style="max-height: 240px; width:100%"></canvas>
+        </div>
+        <div class="info-text" style="font-size: 0.7rem; text-align: center; margin-top: 1rem;">
+          * Based on fuel cost, rental, and additional expenses.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="aboutPage" class="page-content" style="display: none;">
+    <div class="card">
+      <div class="card-title"><i class="fas fa-info-circle"></i> About the Analyzer</div>
+      <div class="info-text">
+        <strong>Web Service for Analyzing the Economic Efficiency of General Aviation Flights</strong><br><br>
+        This tool helps private pilots, flight clubs, and charter operators evaluate total flight costs, 
+        fuel efficiency, and cost distribution per passenger. Perfect for mission planning and budget optimization.
+        Calculations include: flight time = distance / typical cruise speed assumption (220 km/h baseline used for time estimation). 
+        Rental cost = flight hours × hourly rate. Fuel cost = fuel consumption × flight hours × fuel price.
+        Additional costs added directly.  
+      </div>
+      <div class="feature-list">
+        <li><i class="fas fa-chart-simple"></i> Interactive Chart.js breakdown (Fuel, Rental, Additional)</li>
+        <li><i class="fas fa-mobile-alt"></i> Fully responsive design</li>
+        <li><i class="fas fa-check-double"></i> Input validation & real-time results</li>
+        <li><i class="fas fa-palette"></i> Smooth animations & modern UI</li>
+      </div>
+      <hr>
+      <div><i class="fas fa-calculator"></i> <strong>Formula reference:</strong> Flight Time = Distance / 220 (km/h).  Fuel Burn = Fuel Cons (L/h) * Flight Time.</div>
+    </div>
+  </div>
+</div>
+
+<script src="good.js"></script>
+</body>
+</html>
